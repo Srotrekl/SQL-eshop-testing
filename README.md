@@ -1,84 +1,100 @@
-# SQL Testovací Prostředí — E-shop
+# SQL E-shop Testing
 
-![Tests](https://github.com/Srotrekl/SQL-eshop-testing/actions/workflows/tests.yml/badge.svg)
+[![CI](https://github.com/Srotrekl/SQL-eshop-testing/actions/workflows/tests.yml/badge.svg)](https://github.com/Srotrekl/SQL-eshop-testing/actions/workflows/tests.yml)
+[![Python](https://img.shields.io/badge/Python-3.10-blue?logo=python)](https://www.python.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue?logo=postgresql)](https://www.postgresql.org/)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-Praktické procvičení SQL dotazů pomocí pytest testů proti reálné PostgreSQL databázi.
+Database test suite for a fictional e-shop — automated SQL testing with pytest against a real PostgreSQL instance, transactional isolation per test, and CI/CD on every push.
 
-## Stack
+**10 tests · INSERT / JOIN / GROUP BY / HAVING / subqueries / constraints · full CI**
 
-- **PostgreSQL** — databázový server
-- **pytest** — automatické testy
-- **psycopg2** — Python konektor pro PostgreSQL
-- **GitHub Actions** — CI/CD pipeline (testy se spustí při každém push)
-- **DBeaver** — GUI nástroj pro průzkum a ladění dat
+---
 
-## Prerekvizity
+## What this demonstrates
 
-- Python 3.10+
-- PostgreSQL běžící na localhost:5432
+| Skill | How it shows up |
+|---|---|
+| **Database testing** | pytest against real PostgreSQL — no mocks, no SQLite |
+| **SQL coverage** | INSERT, LEFT JOIN, GROUP BY, HAVING, subqueries, UNIQUE constraints |
+| **Test isolation** | Each test runs in its own transaction with automatic ROLLBACK |
+| **CI/CD** | GitHub Actions spins up a PostgreSQL service container on every push |
+| **Fixture design** | `conftest.py` manages schema init, seed data, and connection lifecycle |
 
-## Setup
+---
 
-### 1. Vytvoř databázi
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| **PostgreSQL** | Database under test |
+| **pytest** | Test runner and fixtures |
+| **psycopg2** | Python–PostgreSQL connector |
+| **GitHub Actions** | CI/CD — runs tests against a real PostgreSQL service container |
+| **DBeaver** | GUI for data exploration during development |
+
+---
+
+## Quick Start
 
 ```bash
+# 1. Create the database
 createdb -U postgres eshop_test
-```
 
-### 2. Zkopíruj `.env.example` jako `.env` a nastav heslo
-
-```bash
+# 2. Configure credentials
 cp .env.example .env
-```
 
-### 3. Nainstaluj závislosti
-
-```bash
+# 3. Install dependencies
 pip install -r requirements.txt
-```
 
-### 4. Inicializuj databázi
-
-```bash
+# 4. Initialise schema and seed data
 psql -U postgres -d eshop_test -f init_db.sql
-```
 
-### 5. Spusť testy
-
-```bash
+# 5. Run tests
 pytest test_db.py -v
 ```
 
-## Struktura projektu
+---
 
-| Soubor | Popis |
-|--------|-------|
-| `init_db.sql` | Schéma tabulek + testovací data (10 uživatelů, 15 rezervací) |
-| `conftest.py` | Pytest fixtures — připojení k DB přes `.env`, automatický ROLLBACK po každém testu |
-| `test_db.py` | 10 testovacích scénářů |
-| `requirements.txt` | Python závislosti |
-| `.env.example` | Šablona konfigurace DB připojení |
-| `.github/workflows/tests.yml` | CI/CD pipeline — automatické spuštění testů na GitHubu |
+## Project Structure
 
-## Testovací scénáře
+| File | Purpose |
+|---|---|
+| `init_db.sql` | Schema + seed data (10 users, 15 reservations) |
+| `conftest.py` | Fixtures — DB connection, per-test transaction + ROLLBACK |
+| `test_db.py` | 10 test scenarios |
+| `.github/workflows/tests.yml` | CI pipeline with PostgreSQL service container |
+| `.env.example` | DB connection template |
 
-| # | Scénář | SQL koncepty |
-|---|--------|-------------|
-| 1 | Vytvoření rezervace | `INSERT`, `RETURNING`, parametrizované dotazy |
-| 2 | Uživatelé bez rezervace | `LEFT JOIN`, `IS NULL` na pravé tabulce |
-| 3 | Filtrování podle ceny | `CASE`, `GROUP BY`, `COUNT`, `MIN`, `MAX`, `BETWEEN` |
-| 4 | Zrušení rezervace | `UPDATE`, `WHERE`, `RETURNING`, `LIMIT` |
-| 5 | Chybějící telefon | `IS NULL`, `IS NOT NULL`, `COALESCE`, `COUNT(*)` vs `COUNT(column)` |
-| 6 | Zákazníci s vysokými výdaji | `SUM`, `GROUP BY`, `HAVING`, `JOIN` |
-| 7 | Nejdražší zákazník | subquery, `ORDER BY`, `LIMIT`, `MAX` |
-| 8 | Porušení UNIQUE constraintu | integritní omezení, zpracování výjimek v pytest |
-| 9 | Přehled rezervací podle statusu | `GROUP BY`, `COUNT`, `ORDER BY` na aliasu |
-| 10 | Admini a jejich rezervace | `LEFT JOIN`, `WHERE role`, `COUNT`, `GROUP BY` |
+---
 
-## Jak to funguje
+## Test Scenarios
 
-- `conftest.py` spustí `init_db.sql` jednou na začátku session (vytvoří tabulky + vloží data)
-- Každý test dostane vlastní DB spojení v transakci
-- Po skončení testu se provede `ROLLBACK` — seed data zůstanou nedotčená
-- Testy se navzájem neovlivňují
-- Při každém `git push` GitHub Actions automaticky spustí celou testovací sadu
+| # | Scenario | SQL Concepts |
+|---|---|---|
+| 1 | Create reservation | `INSERT`, `RETURNING`, parameterised queries |
+| 2 | Users without reservations | `LEFT JOIN`, `IS NULL` |
+| 3 | Filter by price range | `CASE`, `GROUP BY`, `COUNT`, `MIN`, `MAX`, `BETWEEN` |
+| 4 | Cancel reservation | `UPDATE`, `WHERE`, `RETURNING`, `LIMIT` |
+| 5 | Missing phone number | `IS NULL`, `COALESCE`, `COUNT(*)` vs `COUNT(column)` |
+| 6 | High-spending customers | `SUM`, `GROUP BY`, `HAVING`, `JOIN` |
+| 7 | Most expensive customer | Subquery, `ORDER BY`, `LIMIT`, `MAX` |
+| 8 | UNIQUE constraint violation | Integrity constraint handling in pytest |
+| 9 | Reservations by status | `GROUP BY`, `COUNT`, `ORDER BY` on alias |
+| 10 | Admins and their bookings | `LEFT JOIN`, role filter, `COUNT`, `GROUP BY` |
+
+---
+
+## How Test Isolation Works
+
+- `conftest.py` runs `init_db.sql` once per session (creates tables + inserts seed data)
+- Each test receives its own DB connection inside an open transaction
+- After each test: automatic `ROLLBACK` — seed data stays intact
+- Tests never interfere with each other
+
+---
+
+## Author
+
+**Steve Rotrekl** — QA Automation Engineer
+[LinkedIn](https://linkedin.com/in/steve-rotrekl) · [GitHub](https://github.com/Srotrekl)
