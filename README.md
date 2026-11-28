@@ -1,13 +1,19 @@
 # SQL E-shop Testing
 
 [![CI](https://github.com/Srotrekl/SQL-eshop-testing/actions/workflows/tests.yml/badge.svg)](https://github.com/Srotrekl/SQL-eshop-testing/actions/workflows/tests.yml)
-[![Python](https://img.shields.io/badge/Python-3.10-blue?logo=python)](https://www.python.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue?logo=postgresql)](https://www.postgresql.org/)
+[![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)](https://www.python.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue?logo=postgresql)](https://www.postgresql.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 Database test suite for a fictional e-shop — automated SQL testing with pytest against a real PostgreSQL instance, transactional isolation per test, and CI/CD on every push.
 
 **10 tests · INSERT / JOIN / GROUP BY / HAVING / subqueries / constraints · full CI**
+
+---
+
+## Why I built this
+
+Many defects sit in the data layer, such as wrong joins, missing NULL handling or unenforced constraints. I built this project to practise SQL and to verify database behaviour with pytest against a real PostgreSQL instance.
 
 ---
 
@@ -94,7 +100,24 @@ pytest test_db.py -v
 
 ---
 
+## What I learned
+
+- `NULL` needs `IS NULL`, and `COUNT(column)` skips NULL values while `COUNT(*)` does not.
+- Running each test in a transaction that is rolled back keeps the seed data unchanged, so tests can assert exact values.
+- Constraint violations can be tested directly, for example by expecting `UniqueViolation` for a duplicate email.
+
+## How I built it
+
+This is a self-study project built with AI assistance (Claude Code). I designed the test scenarios, gave the instructions, and reviewed and verified the results.
+
+## What I'd improve next
+
+- Add tests for the `CHECK` and foreign key constraints in the schema.
+- Add `ORDER BY` to queries that use `LIMIT 1`, so the selected row is deterministic.
+
+---
+
 ## Author
 
-**Steve Rotrekl** — QA Automation Engineer
+**Steve Rotrekl**, QA Tester
 [LinkedIn](https://linkedin.com/in/steve-rotrekl) · [GitHub](https://github.com/Srotrekl)
