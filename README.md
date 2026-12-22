@@ -119,5 +119,5 @@ This is a self-study project built with AI assistance (Claude Code). I designed 
 
 ## Author
 
-**Steve Rotrekl**, QA Tester
-[LinkedIn](https://linkedin.com/in/steve-rotrekl) · [GitHub](https://github.com/Srotrekl)
+**Štěpán Rotrekl**, QA Tester
+[LinkedIn](https://www.linkedin.com/in/%C5%A1t%C4%9Bp%C3%A1n-rotrekl-41ba2b252) · [GitHub](https://github.com/Srotrekl)
